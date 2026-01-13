@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Corazones en la Matrix</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      height: 100vh;
+      background: #000;
+      font-family: 'Courier New', Courier, monospace;
+      color: #ff69b4;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    canvas { 
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .center-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .card-wrapper {
+      perspective: 1000px;
+      width: 340px;          /* un poquito más ancha para mejor legibilidad */
+      height: 460px;
+      pointer-events: auto;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1.4s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+      cursor: pointer;
+    }
+
+    .card.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.9),
+                  inset 0 0 50px rgba(255,105,180,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 30px;    /* más padding arriba/abajo */
+      text-align: center;
+      font-size: 1.25rem;    /* un toque más pequeño para que quepa todo */
+      line-height: 1.6;
+    }
+
+    .front {
+      background: linear-gradient(135deg, #0a0012, #14001f);
+      border: 2px solid #ff69b4;
+      color: #ff69b4;
+      font-weight: bold;
+      text-shadow: 0 0 12px #ff1493;
+      font-size: 1.4rem;
+    }
+
+    .back {
+      background: linear-gradient(135deg, #1a0015, #0f001a);
+      border: 2px solid #ff69b4;
+      color: #ffd1dc;
+      transform: rotateY(180deg);
+      text-shadow: 0 0 10px rgba(255,105,180,0.7);
+    }
+
+    .glow {
+      position: absolute;
+      inset: -30px;
+      background: radial-gradient(circle, rgba(255,105,180,0.3) 10%, transparent 70%);
+      pointer-events: none;
+      animation: pulse 7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.5; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="center-container">
+  <div class="card-wrapper">
+    <div class="glow"></div>
+    <div class="card" id="card">
+      <div class="card-face front">Toca para abrir</div>
+      <div class="card-face back">
+        No te amo por ser perfecta.<br><br>
+        
+        Te amo porque en tu caos<br>
+        reconozco el único orden<br>
+        que el universo quiso enseñarme.<br><br>
+        
+        De todas las formas<br>
+        de caer el tiempo,<br>
+        yo elijo caer<br>
+        contigo.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Fondo de corazones cayendo estilo Matrix
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const hearts = '♥♡♥♡♥♡';
+const fontSize = 28;
+const columns = Math.floor(canvas.width / fontSize) + 2;
+
+const drops = new Array(columns).fill(1);
+
+function drawHearts() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + 'px monospace';
+
+  for (let i = 0; i < drops.length; i++) {
+    const heart = hearts[Math.floor(Math.random() * hearts.length)];
+    const x = i * fontSize;
+    const y = drops[i] * fontSize;
+
+    const hue = 330 + Math.random() * 30;
+    const lightness = 50 + Math.random() * 40;
+    ctx.fillStyle = `hsl(${hue}, 100%, ${lightness}%)`;
+
+    ctx.globalAlpha = 0.4 + Math.random() * 0.6;
+
+    ctx.fillText(heart, x, y);
+
+    if (y > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+setInterval(drawHearts, 50);
+
+// Click para abrir/cerrar
+document.getElementById('card').addEventListener('click', () => {
+  document.getElementById('card').classList.toggle('flipped');
+});
+
+// Responsive
+window.addEventListener('resize', () => {
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+});
+</script>
+
+</body>
+</html>
